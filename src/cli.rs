@@ -1,10 +1,11 @@
 //! The command line interface for git-global.
 
-use std::io::{Write, stderr, stdout};
+use std::io::{IsTerminal, Write, stderr, stdout};
 
 use clap::{Arg, ArgAction, ArgMatches, Command, command};
 use serde_json::json;
 
+use crate::color::{self, ColorMode};
 use crate::config::Config;
 use crate::subcommands;
 
@@ -52,6 +53,14 @@ pub fn get_clap_app() -> Command {
                 .conflicts_with("untracked")
                 .global(true)
                 .help("Don't show untracked files in output."),
+        )
+        .arg(
+            Arg::new("color")
+                .long("color")
+                .value_name("WHEN")
+                .value_parser(["auto", "always", "never"])
+                .global(true)
+                .help("Colorize text output (auto, always, never)."),
         )
         .subcommands(
             subcommands::get_subcommands()
@@ -132,6 +141,11 @@ fn merge_args_with_config(config: &mut Config, matches: &ArgMatches) {
     if matches.get_flag("nountracked") {
         config.show_untracked = false;
     }
+    if let Some(when) = matches.get_one::<String>("color")
+        && let Some(mode) = ColorMode::parse(when)
+    {
+        config.color = mode;
+    }
 }
 
 /// Runs the appropriate git-global subcommand based on command line arguments.
@@ -187,6 +201,7 @@ pub fn run_from_command_line() -> i32 {
         })
         .unwrap_or_default();
 
+    let color_mode = config.color;
     let report = subcommands::run(matches.subcommand_name(), config, args);
     let use_json = matches.get_flag("json");
     match report {
@@ -194,7 +209,9 @@ pub fn run_from_command_line() -> i32 {
             if use_json {
                 rep.print_json(&mut stdout());
             } else {
-                rep.print(&mut stdout());
+                let mut out = stdout();
+                let use_color = color_mode.should_color(out.is_terminal());
+                rep.print_with_color(&mut out, use_color);
             }
             0
         }
@@ -206,7 +223,14 @@ pub fn run_from_command_line() -> i32 {
                 });
                 writeln!(&mut stderr(), "{:#}", out).unwrap();
             } else {
-                writeln!(&mut stderr(), "{}", err).unwrap();
+                let mut err_out = stderr();
+                let msg = err.to_string();
+                if color_mode.should_color(err_out.is_terminal()) {
+                    writeln!(&mut err_out, "{}", color::format_error(&msg))
+                        .unwrap();
+                } else {
+                    writeln!(&mut err_out, "{}", msg).unwrap();
+                }
             }
             1
         }

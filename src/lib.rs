@@ -50,6 +50,7 @@
 //! [subcommands]: subcommands/index.html
 
 mod cli;
+mod color;
 mod config;
 mod errors;
 mod parallel;
@@ -58,6 +59,7 @@ mod report;
 pub mod subcommands; // Using `pub mod` so we see the docs.
 
 pub use cli::{get_clap_app, run_from_command_line};
+pub use color::ColorMode;
 pub use config::Config;
 pub use errors::{GitGlobalError, Result};
 pub use repo::{HeadInfo, RemoteInfo, Repo};

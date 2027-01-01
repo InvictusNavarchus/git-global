@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use directories::{ProjectDirs, UserDirs};
 use walkdir::{DirEntry, WalkDir};
 
+use crate::color::ColorMode;
 use crate::repo::Repo;
 
 const QUALIFIER: &str = "";
@@ -33,6 +34,8 @@ const SETTING_IGNORE: &str = "global.ignore";
 const SETTING_DEFAULT_CMD: &str = "global.default-cmd";
 const SETTING_SHOW_UNTRACKED: &str = "global.show-untracked";
 const SETTING_VERBOSE: &str = "global.verbose";
+const SETTING_COLOR: &str = "global.color";
+const SETTING_GIT_COLOR_UI: &str = "color.ui";
 const SETTING_AUTO_INSTALL_MANPAGE: &str = "global.auto-install-manpage";
 const SETTING_MANPAGE_FILE: &str = "global.manpage-file";
 
@@ -74,6 +77,11 @@ pub struct Config {
     ///
     /// Default: true
     pub show_untracked: bool,
+
+    /// When to emit ANSI color escape sequences in output.
+    ///
+    /// Default: `ColorMode::Auto`
+    pub color: ColorMode,
 
     /// Optional path to a cache file for git-global's usage.
     ///
@@ -154,6 +162,15 @@ impl Config {
             .as_ref()
             .and_then(|cfg| cfg.get_bool(SETTING_AUTO_INSTALL_MANPAGE).ok())
             .unwrap_or(DEFAULT_AUTO_INSTALL_MANPAGE);
+        let color = git_cfg
+            .as_ref()
+            .and_then(|cfg| {
+                cfg.get_string(SETTING_COLOR)
+                    .ok()
+                    .or_else(|| cfg.get_string(SETTING_GIT_COLOR_UI).ok())
+            })
+            .and_then(|val| ColorMode::parse(&val))
+            .unwrap_or_default();
         match git_cfg {
             Some(cfg) => Config {
                 basedir: cfg.get_path(SETTING_BASEDIR).unwrap_or(homedir),
@@ -179,6 +196,7 @@ impl Config {
                 show_untracked: cfg
                     .get_bool(SETTING_SHOW_UNTRACKED)
                     .unwrap_or(DEFAULT_SHOW_UNTRACKED),
+                color,
                 auto_install_manpage,
                 cache_file,
                 manpage_file,
@@ -194,6 +212,7 @@ impl Config {
                     default_cmd: String::from(DEFAULT_CMD),
                     verbose: DEFAULT_VERBOSE,
                     show_untracked: DEFAULT_SHOW_UNTRACKED,
+                    color,
                     auto_install_manpage,
                     cache_file,
                     manpage_file,

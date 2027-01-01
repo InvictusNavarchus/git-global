@@ -4,7 +4,7 @@
 .SH NAME
 git\-global \- Keep track of all the git repositories on your machine.
 .SH SYNOPSIS
-\fBgit\-global\fR [\fB\-c\fR|\fB\-\-config\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-j\fR|\fB\-\-json\fR] [\fB\-u\fR|\fB\-\-untracked\fR] [\fB\-t\fR|\fB\-\-nountracked\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIsubcommands\fR]
+\fBgit\-global\fR [\fB\-c\fR|\fB\-\-config\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-j\fR|\fB\-\-json\fR] [\fB\-u\fR|\fB\-\-untracked\fR] [\fB\-t\fR|\fB\-\-nountracked\fR] [\fB\-\-color\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIsubcommands\fR]
 .SH DESCRIPTION
 Keep track of all the git repositories on your machine.
 .SH OPTIONS
@@ -23,6 +23,21 @@ Show untracked files in output.
 .TP
 \fB\-t\fR, \fB\-\-nountracked\fR
 Don\*(Aqt show untracked files in output.
+.TP
+\fB\-\-color\fR \fI<WHEN>\fR
+Colorize text output (auto, always, never).
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto
+.IP \(bu 2
+always
+.IP \(bu 2
+never
+.RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help

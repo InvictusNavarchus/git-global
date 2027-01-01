@@ -45,6 +45,9 @@ command-line flags that take precedence:
   default `~/.gitconfig`. Settings like `global.basedir` and `global.ignore`
   are read from the specified file. Useful for maintaining separate
   configurations or in isolated environments.
+* `--color <WHEN>`: Colorize text output (`auto`, `always`, or `never`).
+  Defaults to `auto` (color when writing to a terminal, disabled when
+  `NO_COLOR` is set or `TERM=dumb`).
 * `--json`: Print subcommand results in a JSON format.
 * `--untracked`: Show untracked files in subcommand results, e.g., for the
   `status`, `staged`, and `unstaged` subcommands.
@@ -87,6 +90,8 @@ The full list of configuration options supported in the `global` section of
 * `show-untracked`: Whether to include untracked files in output (default:
   `true`)
 * `verbose`: Whether to be more verbose in certain subcommands.
+* `color`: When to colorize text output (`auto`, `always`, or `never`; falls
+  back to Git's `color.ui`, default: `auto`).
 * `auto-install-manpage`: Whether to automatically install the manpage on first
   run if missing (default: `true`). Set to `false` to prevent automatic
   installation.

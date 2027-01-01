@@ -5,6 +5,7 @@ use std::io::Write;
 
 use serde_json::json;
 
+use crate::color;
 use crate::repo::Repo;
 
 /// A report containing the results of a git-global subcommand.
@@ -52,17 +53,41 @@ impl Report {
         }
     }
 
-    /// Writes all result messages to the given writer, as text.
+    /// Writes all result messages to the given writer, as plain text.
     pub fn print<W: Write>(&self, writer: &mut W) {
+        self.print_with_color(writer, false);
+    }
+
+    /// Writes all result messages to the given writer, optionally styled with
+    /// ANSI colors.
+    pub fn print_with_color<W: Write>(&self, writer: &mut W, use_color: bool) {
         for msg in self.messages.iter() {
-            writeln!(writer, "{}", msg).unwrap();
+            if use_color {
+                writeln!(writer, "{}", color::format_message(msg)).unwrap();
+            } else {
+                writeln!(writer, "{}", msg).unwrap();
+            }
         }
         for repo in self.repos.iter() {
             let messages = self.repo_messages.get(repo).unwrap();
             if !messages.is_empty() {
-                writeln!(writer, "{}", repo).unwrap();
-                for line in messages.iter().filter(|l| !l.is_empty()) {
-                    writeln!(writer, "{}", line).unwrap();
+                let non_empty: Vec<&String> =
+                    messages.iter().filter(|l| !l.is_empty()).collect();
+                if use_color {
+                    let header = color::format_repo_header(
+                        &repo.path(),
+                        !non_empty.is_empty(),
+                    );
+                    writeln!(writer, "{}", header).unwrap();
+                    for line in non_empty {
+                        writeln!(writer, "{}", color::format_repo_line(line))
+                            .unwrap();
+                    }
+                } else {
+                    writeln!(writer, "{}", repo).unwrap();
+                    for line in non_empty {
+                        writeln!(writer, "{}", line).unwrap();
+                    }
                 }
                 if self.pad_repo_output {
                     writeln!(writer).unwrap();
