@@ -7,8 +7,10 @@ const RESET: &str = "\x1b[0m";
 const BOLD: &str = "\x1b[1m";
 const DIM: &str = "\x1b[2m";
 const RED: &str = "\x1b[31m";
+const BOLD_RED: &str = "\x1b[1;31m";
 const GREEN: &str = "\x1b[32m";
 const YELLOW: &str = "\x1b[33m";
+const MAGENTA: &str = "\x1b[35m";
 const CYAN: &str = "\x1b[36m";
 const BOLD_CYAN: &str = "\x1b[1;36m";
 
@@ -148,12 +150,18 @@ fn try_format_status_line(line: &str) -> Option<String> {
     let path = &line[3..];
     let styled_x = match x as char {
         ' ' => " ".to_string(),
-        '?' | 'C' | '!' => format!("{RED}{}{RESET}", x as char),
+        '?' => format!("{MAGENTA}?{RESET}"),
+        'C' => format!("{BOLD_RED}C{RESET}"),
+        '!' => format!("{DIM}!{RESET}"),
         c => format!("{GREEN}{c}{RESET}"),
     };
     let styled_y = match y as char {
         ' ' => " ".to_string(),
-        c => format!("{RED}{c}{RESET}"),
+        '?' => format!("{MAGENTA}?{RESET}"),
+        'C' => format!("{BOLD_RED}C{RESET}"),
+        '!' => format!("{DIM}!{RESET}"),
+        'D' => format!("{RED}D{RESET}"),
+        c => format!("{YELLOW}{c}{RESET}"),
     };
     Some(format!("{styled_x}{styled_y} {path}"))
 }
@@ -244,15 +252,27 @@ mod tests {
         );
         assert_eq!(
             format_repo_line(" M src/main.rs"),
-            format!(" {RED}M{RESET} src/main.rs")
+            format!(" {YELLOW}M{RESET} src/main.rs")
+        );
+        assert_eq!(
+            format_repo_line(" D src/main.rs"),
+            format!(" {RED}D{RESET} src/main.rs")
         );
         assert_eq!(
             format_repo_line("AM src/main.rs"),
-            format!("{GREEN}A{RESET}{RED}M{RESET} src/main.rs")
+            format!("{GREEN}A{RESET}{YELLOW}M{RESET} src/main.rs")
         );
         assert_eq!(
             format_repo_line("?? untracked.txt"),
-            format!("{RED}?{RESET}{RED}?{RESET} untracked.txt")
+            format!("{MAGENTA}?{RESET}{MAGENTA}?{RESET} untracked.txt")
+        );
+        assert_eq!(
+            format_repo_line("CC conflict.rs"),
+            format!("{BOLD_RED}C{RESET}{BOLD_RED}C{RESET} conflict.rs")
+        );
+        assert_eq!(
+            format_repo_line("!! ignored.log"),
+            format!("{DIM}!{RESET}{DIM}!{RESET} ignored.log")
         );
     }
 
