@@ -9,9 +9,16 @@ use crate::color::{self, ColorMode};
 use crate::config::Config;
 use crate::subcommands;
 
+const STATUS_COLOR_LEGEND: &str = "\
+Status colors (when color is enabled):
+  Staged (col 1):   green (A/M/D/R/T)
+  Unstaged (col 2): yellow (M/R/T), red (D)
+  Other:            magenta (?? untracked), bold red (CC conflict), dim (!! ignored)";
+
 /// Returns the definitive clap::Command instance for git-global.
 pub fn get_clap_app() -> Command {
     command!()
+        .after_long_help(STATUS_COLOR_LEGEND)
         .arg(
             Arg::new("config")
                 .short('c')
@@ -67,6 +74,9 @@ pub fn get_clap_app() -> Command {
                 .iter()
                 .map(|(cmd, desc)| {
                     let mut subcmd = Command::new(*cmd).about(*desc);
+                    if matches!(*cmd, "status" | "staged" | "unstaged") {
+                        subcmd = subcmd.after_long_help(STATUS_COLOR_LEGEND);
+                    }
                     if *cmd == "ignore" {
                         subcmd = subcmd.arg(
                             Arg::new("pattern")

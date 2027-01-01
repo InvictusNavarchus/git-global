@@ -47,7 +47,9 @@ command-line flags that take precedence:
   configurations or in isolated environments.
 * `--color <WHEN>`: Colorize text output (`auto`, `always`, or `never`).
   Defaults to `auto` (color when writing to a terminal, disabled when
-  `NO_COLOR` is set or `TERM=dumb`).
+  `NO_COLOR` is set or `TERM=dumb`). Status output colors staged flags green,
+  unstaged modifications yellow, unstaged deletions red, untracked (`??`)
+  magenta, conflicts (`CC`) bold red, and ignored (`!!`) dim.
 * `--json`: Print subcommand results in a JSON format.
 * `--untracked`: Show untracked files in subcommand results, e.g., for the
   `status`, `staged`, and `unstaged` subcommands.
