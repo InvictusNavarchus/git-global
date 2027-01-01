@@ -6,10 +6,33 @@
 
 Use `git-global` to keep track of all the git repositories on your machine.
 
-This is a Rust program that you can install with `cargo install git-global`.
-(To obtain `cargo` and Rust, see https://rustup.rs.) Once installed, you gain
-an extra git subcommand that you can run from anywhere to check up on all your
-git repos: `git global`.
+## Install and update
+
+With [Rust and Cargo](https://rustup.rs/) available, install the published
+crate with `cargo install git-global --locked`. Repeat it to update to the
+latest published version.
+
+For this checkout's version, run from the repository root:
+
+```sh
+cargo install --path . --locked
+```
+
+After selecting newer source or making local edits, rerun that command to
+replace the checkout build. Before switching between the registry and the
+checkout, inspect the existing source with `cargo install --list` and remove
+the old installation using Cargo.
+
+Both routes use Cargo's install root. Put its `bin` directory (normally
+`~/.cargo/bin`) on PATH and check `command -v git-global` and
+`git global --help`. You can run the checkout for development with
+`cargo run --locked -- --help`.
+
+Remove a Cargo installation with `cargo uninstall git-global`. If you used a
+custom `--root`, use it for both install and removal. Cargo removes the binary.
+Git config, the repository cache, and any separately installed manpage remain.
+
+## Usage
 
 Use `git global <subcommand>` to:
 
